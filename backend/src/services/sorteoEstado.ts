@@ -19,6 +19,8 @@ export interface EstadoSorteo {
     fase: Fase;
     ganador: GanadorPantalla | null;
     restantes: number;
+    // Cambia cuando se carga otra lista de regalos: avisa a las pantallas que la vuelvan a pedir
+    premiosVersion?: number;
     evento: Record<string, string>;
     ts: number;
 }

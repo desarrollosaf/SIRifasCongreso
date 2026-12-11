@@ -7,6 +7,9 @@ import Regalos from '../models/regalos';
 import Rifa from '../models/rifa';
 import { premiosRestantes, recalcularStock } from '../database/setup';
 import { EXTENSIONES_FOTO, PREMIOS_DIR } from '../services/fotos';
+import { importarPremios, leerImagenes, leerPremios } from '../services/premiosImport';
+import { leerTabla } from '../services/tabla';
+import { leerWord } from '../services/word';
 import { actualizarEstado } from '../services/sorteoEstado';
 
 const refrescarPantalla = async () => actualizarEstado({ restantes: await premiosRestantes() });
@@ -99,6 +102,24 @@ export const subirImagenPremio = async (req: Request, res: Response): Promise<an
     }
     await premio.update({ path: `storage/premios/${nombre}` });
     return res.json(premio);
+};
+
+// Carga la lista de regalos desde Word/Excel/CSV, con sus imágenes (simular=1 → solo vista previa)
+export const importar = async (req: Request, res: Response): Promise<any> => {
+    const subidos = ((req as any).files || {}) as Record<string, Express.Multer.File[]>;
+    const archivo = subidos['archivo']?.[0];
+    if (!archivo) return res.status(400).json({ msg: 'Selecciona el Word, Excel o CSV con los regalos' });
+    try {
+        const word = /\.docx$/i.test(archivo.originalname) ? leerWord(archivo.buffer) : null;
+        const filas = leerPremios(word ? word.filas : await leerTabla(archivo.buffer, archivo.originalname), word?.imagenes);
+        const simular = req.body?.simular === '1';
+        const r = await importarPremios(
+            filas, leerImagenes(subidos['imagenes'] || []), req.body?.modo === 'reemplazar' ? 'reemplazar' : 'agregar', simular);
+        if (!simular) actualizarEstado({ restantes: await premiosRestantes(), premiosVersion: Date.now() });
+        return res.json(r);
+    } catch (e: any) {
+        return res.status(400).json({ msg: e?.message || 'No se pudo leer el archivo' });
+    }
 };
 
 export const recalcular = async (req: Request, res: Response): Promise<any> => {

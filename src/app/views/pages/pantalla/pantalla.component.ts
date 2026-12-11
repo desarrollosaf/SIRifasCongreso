@@ -51,6 +51,7 @@ export class PantallaComponent implements OnInit, OnDestroy {
   private timerRuleta?: ReturnType<typeof setTimeout>;
   private timerInactivo?: ReturnType<typeof setTimeout>;
   private faseAnterior = '';
+  private premiosVersion?: number;
   private restantesAnterior = -1;
 
   constructor() {
@@ -69,8 +70,9 @@ export class PantallaComponent implements OnInit, OnDestroy {
           setTimeout(() => lanzarConfeti(this.confeti.nativeElement), 150);
         }
       }
-      if (estado.restantes !== this.restantesAnterior) {
+      if (estado.restantes !== this.restantesAnterior || estado.premiosVersion !== this.premiosVersion) {
         this.restantesAnterior = estado.restantes;
+        this.premiosVersion = estado.premiosVersion;
         this.cargarPremios();
       }
     });

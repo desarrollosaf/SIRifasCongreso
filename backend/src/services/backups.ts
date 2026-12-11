@@ -11,7 +11,7 @@ const MAX_AUTOMATICOS = Number(process.env.MAX_RESPALDOS_AUTO || 30);
 
 fs.mkdirSync(BACKUPS_DIR, { recursive: true });
 
-export type TipoRespaldo = 'manual' | 'auto' | 'pre-reinicio' | 'pre-restauracion' | 'subido';
+export type TipoRespaldo = 'manual' | 'auto' | 'pre-reinicio' | 'pre-restauracion' | 'pre-importacion' | 'subido';
 
 const marcaTiempo = () => {
     const d = new Date();

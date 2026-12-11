@@ -51,6 +51,10 @@ En **Admin → Participantes → Base de usuarios SAF**:
    - El día del evento puedes subir un .sql nuevo para actualizar todo. El historial de ganadores no se toca.
 2. **Descargar fotos faltantes**: baja las fotos de credencial de `documentacionsaf.gob.mx/credenciales/storage/credenciales/{RFC}.jpg` a `data/fotos/`. Necesita internet, así que hazlo antes del evento. Si alguna foto falta y hay internet, la pantalla la intenta cargar en línea.
 
+### Lista de regalos
+
+En **Admin → Premios → Cargar regalos** se sube un Word (.docx, con sus imágenes en la tabla), Excel o CSV con las columnas **Premio**, **Cantidad** e **Imagen** (opcional), más las imágenes sueltas o en un `.zip`. Muestra una vista previa, permite agregar o reemplazar y crea un respaldo antes de guardar.
+
 ### Lista de boletos
 
 En **Admin → Participantes → Importar lista** se carga el Excel o CSV con las columnas **Boleto** (o No.), **Nombre**, **Dependencia** y **Adscripción**. Si no trae RFC, se busca en SAF por nombre exacto (para ligar la foto); quien no aparezca participa sin foto. Con boletos cargados, actualizar SAF no reemplaza la lista: solo completa los RFC que falten.

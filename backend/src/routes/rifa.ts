@@ -42,6 +42,7 @@ admin.post("/pantalla/limpiar", sorteo.limpiar)
 
 admin.get("/premios", premios.listarPremios)
 admin.post("/premios", premios.crearPremio)
+admin.post("/premios/importar", subida.fields([{ name: "archivo", maxCount: 1 }, { name: "imagenes", maxCount: 500 }]), premios.importar)
 admin.post("/premios/recalcular", premios.recalcular)
 admin.put("/premios/:id", premios.actualizarPremio)
 admin.delete("/premios/:id", premios.eliminarPremio)

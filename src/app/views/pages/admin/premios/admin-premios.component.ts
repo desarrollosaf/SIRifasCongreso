@@ -1,6 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { AdminApiService, Premio, mensajeError } from '../../../../service/admin-api.service';
+import { AdminApiService, Premio, ResultadoPremios, descargarBlob, mensajeError } from '../../../../service/admin-api.service';
 import { swalNavidad, toast } from '../sorteo/admin-sorteo.component';
 
 @Component({
@@ -14,6 +14,73 @@ import { swalNavidad, toast } from '../sorteo/admin-sorteo.component';
       <div class="adm-stat"><div class="num">{{ totales().disponibles }}</div><div class="lbl">Por entregar</div></div>
       <div class="adm-stat"><div class="num">{{ totales().entregados }}</div><div class="lbl">Entregados</div></div>
     </div>
+
+    <section class="adm-card" style="margin-bottom:1.25rem">
+      <div class="adm-card-titulo">
+        <span>📥 Cargar regalos desde Word, Excel o CSV</span>
+        <button class="nv-btn nv-btn-claro nv-btn-sm" (click)="plantilla()">⬇ Descargar plantilla</button>
+      </div>
+      <p class="adm-ayuda">
+        Columnas: <b>Premio</b> (o Descripción), <b>Cantidad</b> e <b>Imagen</b> (opcional). Del <b>Word</b> se toman también las imágenes de la tabla.
+        Si las subes aparte, se ligan si la imagen se llama igual que el premio
+        o como dice la columna Imagen. Antes de guardar verás una vista previa.
+      </p>
+      <div class="adm-grid adm-grid-2">
+        <label class="adm-campo"><span>1. Lista de regalos (.docx, .xlsx o .csv)</span>
+          <input #lista class="adm-input" type="file" accept=".docx,.xlsx,.csv,.txt" (change)="elegirLista($event)" [disabled]="cargando()" />
+        </label>
+        <label class="adm-campo"><span>2. Imágenes (opcional: varias o un .zip)</span>
+          <input #fotos class="adm-input" type="file" multiple accept=".jpg,.jpeg,.png,.webp,.zip" (change)="elegirImagenes($event)" [disabled]="cargando()" />
+        </label>
+      </div>
+      <div class="adm-fila" style="margin-top:.9rem">
+        <select class="adm-select crece" aria-label="Qué hacer con los regalos actuales" [(ngModel)]="modo" (ngModelChange)="previa.set(null)" [disabled]="cargando()">
+          <option value="agregar">Agregar a los actuales (si el nombre ya existe, actualiza su cantidad)</option>
+          <option value="reemplazar">Reemplazar: dejar solo los regalos del archivo</option>
+        </select>
+        <button class="nv-btn nv-btn-oro" (click)="revisar()" [disabled]="!archivoLista || cargando()">{{ cargando() ? 'Procesando…' : '🔎 Vista previa' }}</button>
+      </div>
+      @if (errorCarga()) { <div class="adm-aviso error" style="margin:1rem 0 0">{{ errorCarga() }}</div> }
+
+      @if (previa(); as v) {
+        <div class="adm-aviso info" style="margin:1rem 0">
+          <b>Así quedaría:</b> {{ v.premios.length }} regalo(s) en el archivo, {{ v.unidades }} unidades en total.
+          @if (v.quitados.length) { Se quitarían {{ v.quitados.length }} de los actuales. }
+          Todavía no se ha guardado nada.
+        </div>
+        <div class="adm-tabla-wrap" style="max-height:380px;overflow-y:auto">
+          <table class="adm-tabla">
+            <thead><tr><th>Premio</th><th class="num">Cantidad</th><th>Cambio</th><th>Imagen</th></tr></thead>
+            <tbody>
+              @for (p of v.premios; track $index) {
+                <tr>
+                  <td><b>{{ p.premio }}</b></td>
+                  <td class="num">{{ p.cantidad }}@if (p.nota) { <br /><small>{{ p.nota }}</small> }</td>
+                  <td>
+                    <span class="adm-tag" [class]="p.accion === 'nuevo' ? 'entregado' : 'pendiente'">{{ p.accion }}</span>
+                    @if (p.antes !== null && p.antes !== p.cantidad) { <small> antes {{ p.antes }}</small> }
+                  </td>
+                  <td>{{ p.imagen }}</td>
+                </tr>
+              }
+              @for (q of v.quitados; track $index) {
+                <tr style="opacity:.65">
+                  <td><s>{{ q.premio }}</s></td><td class="num">—</td>
+                  <td><span class="adm-tag cancelado">{{ q.accion }}</span>@if (q.accion === 'desactivado') { <small> ya tiene historial</small> }</td><td></td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (v.imagenesSinUsar.length) {
+          <div class="adm-aviso alerta" style="margin:1rem 0 0">Imágenes que no coinciden con ningún premio: {{ v.imagenesSinUsar.slice(0, 15).join(', ') }}{{ v.imagenesSinUsar.length > 15 ? '…' : '' }}</div>
+        }
+        <div class="adm-fila" style="margin-top:1rem">
+          <button class="nv-btn nv-btn-verde" (click)="aplicar(lista, fotos)" [disabled]="cargando()">✅ Confirmar y cargar</button>
+          <button class="nv-btn nv-btn-claro" (click)="previa.set(null)" [disabled]="cargando()">Cancelar</button>
+        </div>
+      }
+    </section>
 
     <section class="adm-card">
       <div class="adm-card-titulo">
@@ -82,7 +149,59 @@ export class AdminPremiosComponent implements OnInit {
 
   totales = signal({ tipos: 0, stock: 0, disponibles: 0, entregados: 0 });
 
+  // Carga desde archivo
+  archivoLista: File | null = null;
+  imagenes: File[] = [];
+  modo: 'agregar' | 'reemplazar' = 'agregar';
+  cargando = signal(false);
+  errorCarga = signal('');
+  previa = signal<ResultadoPremios | null>(null);
+
   ngOnInit() { this.cargar(); }
+
+  private cambioCarga() { this.previa.set(null); this.errorCarga.set(''); }
+
+  elegirLista(evento: Event) { this.archivoLista = (evento.target as HTMLInputElement).files?.[0] || null; this.cambioCarga(); }
+
+  elegirImagenes(evento: Event) { this.imagenes = Array.from((evento.target as HTMLInputElement).files || []); this.cambioCarga(); }
+
+  revisar() { this.enviar(true, r => this.previa.set(r)); }
+
+  async aplicar(lista: HTMLInputElement, fotos: HTMLInputElement) {
+    const v = this.previa();
+    if (v?.quitados.length) {
+      const c = await swalNavidad.fire({
+        icon: 'warning', title: '¿Reemplazar los regalos?',
+        text: `Se quitarán ${v.quitados.length} de los actuales y quedarán los ${v.premios.length} del archivo. Antes se crea un respaldo.`,
+        showCancelButton: true, confirmButtonText: 'Sí, reemplazar', cancelButtonText: 'Cancelar',
+      });
+      if (!c.isConfirmed) return;
+    }
+    this.enviar(false, r => {
+      toast('success', `${r.premios.length} regalos cargados (${r.unidades} unidades)`);
+      lista.value = fotos.value = '';
+      this.archivoLista = null;
+      this.imagenes = [];
+      this.previa.set(null);
+      this.cargar();
+    });
+  }
+
+  private enviar(simular: boolean, listo: (r: ResultadoPremios) => void) {
+    if (!this.archivoLista) return;
+    this.cargando.set(true);
+    this.errorCarga.set('');
+    this.api.importarPremios(this.archivoLista, this.imagenes, this.modo, simular).subscribe({
+      next: r => { this.cargando.set(false); listo(r); },
+      error: e => { this.cargando.set(false); this.previa.set(null); this.errorCarga.set(mensajeError(e)); },
+    });
+  }
+
+  plantilla() {
+    // Con BOM para que Excel respete los acentos
+    const csv = '\ufeffPremio,Cantidad,Imagen\r\nPantalla 55 pulgadas,10,pantalla.jpg\r\nViaje a Cancún,5,\r\n';
+    descargarBlob(new Blob([csv], { type: 'text/csv' }), 'plantilla-regalos.csv');
+  }
 
   cargar() {
     this.api.premios().subscribe(lista => {

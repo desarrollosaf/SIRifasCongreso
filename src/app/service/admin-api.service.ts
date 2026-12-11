@@ -27,6 +27,14 @@ export interface Premio extends PremioRef {
   pendientes: number;
 }
 
+export interface ResultadoPremios {
+  premios: { premio: string; cantidad: number; accion: 'nuevo' | 'actualizado'; antes: number | null; imagen: 'nueva' | 'actual' | 'sin imagen'; nota: string | null }[];
+  quitados: { premio: string; accion: 'eliminado' | 'desactivado' }[];
+  imagenesSinUsar: string[];
+  unidades: number;
+  respaldo: string | null;
+}
+
 export interface Participante {
   id: number;
   rfc: string;
@@ -105,6 +113,15 @@ export class AdminApiService {
   actualizarPremio(id: number, datos: Partial<Premio>) { return this.http.put<Premio>(`${this.base}/premios/${id}`, datos); }
   eliminarPremio(id: number) { return this.http.delete<{ msg: string }>(`${this.base}/premios/${id}`); }
   recalcularStock() { return this.http.post<{ msg: string }>(`${this.base}/premios/recalcular`, {}); }
+  importarPremios(archivo: File, imagenes: File[], modo: 'agregar' | 'reemplazar', simular: boolean) {
+    const form = new FormData();
+    form.append('modo', modo);
+    form.append('simular', simular ? '1' : '0');
+    form.append('archivo', archivo);
+    // En la vista previa basta el nombre de las imágenes; los .zip sí se mandan completos para ver qué traen
+    imagenes.forEach(i => form.append('imagenes', simular && !/\.zip$/i.test(i.name) ? new File([], i.name) : i));
+    return this.http.post<ResultadoPremios>(`${this.base}/premios/importar`, form);
+  }
   subirImagenPremio(id: number, archivo: File) {
     const form = new FormData();
     form.append('imagen', archivo);

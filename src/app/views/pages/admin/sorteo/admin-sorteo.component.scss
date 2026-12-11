@@ -33,7 +33,7 @@
   background: linear-gradient(160deg, #fff8ea, #fff);
   border: 2px solid var(--nv-oro);
   margin-bottom: 1.2rem;
-  img { width: 210px; max-width: 42%; aspect-ratio: 16/9; object-fit: cover; border-radius: 12px; box-shadow: 0 10px 24px rgba(0,0,0,.12); }
+  img { width: 210px; max-width: 42%; aspect-ratio: 16/9; object-fit: contain; background: #fff; border-radius: 12px; box-shadow: 0 10px 24px rgba(0,0,0,.12); }
   h3 { font-family: var(--nv-serif); font-size: 1.5rem; color: var(--nv-guinda); margin: .4rem 0 0; }
 }
 

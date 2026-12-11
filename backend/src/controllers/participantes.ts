@@ -1,8 +1,6 @@
 import { Request, Response } from 'express';
 import { Op, QueryTypes } from 'sequelize';
-import { Readable } from 'stream';
 import path from 'path';
-import ExcelJS from 'exceljs';
 import AdmZip from 'adm-zip';
 import sequelize from '../database/cuestionariosConnection';
 import Participante from '../models/participante';
@@ -12,9 +10,8 @@ import { DatosSaf, buscadorSaf, claveBoleto, esClaveBoleto, leerBoleto } from '.
 import Rifa from '../models/rifa';
 import { estadoImportSql, iniciarImportSql } from '../services/safSql';
 import { getConfig } from '../models/config';
+import { leerTabla, quitarAcentos } from '../services/tabla';
 import fs from 'fs';
-
-const csv = require('csv-parser');
 
 const rfcsGanadores = async (): Promise<Set<string>> => {
     const filas: any[] = await sequelize.query(
@@ -122,8 +119,6 @@ export const eliminarParticipante = async (req: Request, res: Response): Promise
 
 const columna = (encabezados: string[], opciones: RegExp) => encabezados.findIndex(h => opciones.test(h));
 
-const quitarAcentos = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
-
 const aFilas = (encabezados: string[], filas: string[][]) => {
     const enc = encabezados.map(h => quitarAcentos(String(h || '').trim().toLowerCase()));
     const iRfc = columna(enc, /rfc/);
@@ -142,54 +137,15 @@ const aFilas = (encabezados: string[], filas: string[][]) => {
     }));
 };
 
-const leerExcel = async (buffer: Buffer) => {
-    const libro = new ExcelJS.Workbook();
-    await libro.xlsx.load(buffer as any);
-    const hoja = libro.worksheets[0];
-    if (!hoja) throw new Error('El archivo de Excel no tiene hojas');
-    const filas: string[][] = [];
-    hoja.eachRow({ includeEmpty: false }, fila => {
-        const valores: string[] = [];
-        for (let i = 1; i <= hoja.columnCount; i++) valores.push(fila.getCell(i).text ?? '');
-        filas.push(valores);
-    });
-    if (filas.length === 0) throw new Error('El archivo está vacío');
-    return aFilas(filas[0], filas.slice(1));
-};
-
 type FilaImport = { rfc: string; boleto: number | null; nombre: string | null; area: string | null; direccion: string | null };
-
-const leerCsv = (buffer: Buffer): Promise<FilaImport[]> => {
-    // Excel en español suele guardar el CSV en Windows-1252: si no es UTF-8 válido se lee así (para no perder Ñ y acentos)
-    let texto: string;
-    try { texto = new TextDecoder('utf-8', { fatal: true }).decode(buffer); }
-    catch { texto = new TextDecoder('windows-1252').decode(buffer); }
-    const primeraLinea = texto.split(/\r?\n/)[0] || '';
-    const separador = (primeraLinea.match(/;/g) || []).length > (primeraLinea.match(/,/g) || []).length ? ';' : ',';
-    return new Promise((resolve, reject) => {
-        let encabezados: string[] = [];
-        const filas: string[][] = [];
-        Readable.from([texto])
-            .pipe(csv({ separator: separador, headers: false }))
-            .on('data', (fila: Record<string, string>) => {
-                const valores = Object.values(fila);
-                if (encabezados.length === 0) encabezados = valores;
-                else filas.push(valores);
-            })
-            .on('end', () => {
-                try { resolve(aFilas(encabezados, filas)); } catch (e) { reject(e); }
-            })
-            .on('error', reject);
-    });
-};
 
 export const importarParticipantes = async (req: Request, res: Response): Promise<any> => {
     const archivo = (req as any).file as Express.Multer.File | undefined;
     const modo = req.body?.modo === 'reemplazar' ? 'reemplazar' : 'agregar';
     if (!archivo) return res.status(400).json({ msg: 'Selecciona un archivo Excel o CSV' });
     try {
-        const ext = path.extname(archivo.originalname).toLowerCase();
-        const filas = ext === '.csv' || ext === '.txt' ? await leerCsv(archivo.buffer) : await leerExcel(archivo.buffer);
+        const [encabezados, ...renglones] = await leerTabla(archivo.buffer, archivo.originalname);
+        const filas: FilaImport[] = aFilas(encabezados, renglones);
 
         const invalidos = filas.filter(f => Number.isNaN(f.boleto)).length;
         if (invalidos) throw new Error(`${invalidos} fila(s) traen un número de boleto que no es válido`);
