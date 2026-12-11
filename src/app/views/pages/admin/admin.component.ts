@@ -18,7 +18,7 @@ import { GuirnaldaComponent } from '../../shared/navidad/guirnalda.component';
         <nv-guirnalda [cantidad]="34" />
         <div class="adm-header-fila">
           <div class="adm-fila">
-            <div class="adm-logos"><img src="images/navidad/web/logos.png" alt="Congreso del Estado de México" /></div>
+            <div class="adm-logos"><img src="images/navidad/web/logos-2026.png" alt="Congreso del Estado de México" /></div>
             <div>
               <span class="nv-pill">Panel de administración</span>
               <h1><span class="nv-titulo-oro">{{ estado.evento['evento_titulo'] || 'Gran Sorteo Navideño' }} {{ estado.evento['evento_anio'] }}</span></h1>

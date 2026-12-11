@@ -1,30 +1,71 @@
 :host { display: block; }
 
+// Todo se mide en --u: 1% del ancho de un lienzo 16:9 que cabe en la ventana.
+// Así la pantalla se ve igual en un proyector 4:3, una tele 16:9, un monitor ultra ancho o una laptop.
 .pantalla {
+  --u: min(1vw, 1.7778vh);
   position: fixed;
   inset: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   align-items: center;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 0%, rgba(255, 215, 140, .10), transparent 70%),
+    radial-gradient(ellipse at 15% 15%, rgba(31, 107, 86, .5), transparent 55%),
+    radial-gradient(ellipse at 85% 90%, rgba(125, 0, 55, .45), transparent 55%),
+    linear-gradient(170deg, #0b231e 0%, #08181f 55%, #12091a 100%);
 
   &.inactivo { cursor: none; .btn-completa { opacity: 0; pointer-events: none; } }
 }
 
-// ---------- Decoración ----------
-.deco {
+// ---------- Decoración: estrellas ----------
+.estrella-deco {
   position: absolute;
-  width: min(34vw, 560px);
-  pointer-events: none;
-  user-select: none;
+  width: calc(var(--u) * var(--s));
+  height: calc(var(--u) * var(--s));
+  margin: calc(var(--u) * var(--s) / -2) 0 0 calc(var(--u) * var(--s) / -2);
   z-index: 2;
-  filter: drop-shadow(0 10px 30px rgba(0, 0, 0, .35));
-  &.sup-izq { top: 0; left: 0; }
-  &.sup-der { top: 0; right: 0; transform: scaleX(-1); }
-  &.inf-izq { bottom: 0; left: 0; width: min(30vw, 480px); }
-  &.inf-der { bottom: 0; right: 0; width: min(30vw, 480px); }
+  pointer-events: none;
+  overflow: visible;
+  filter: drop-shadow(0 0 calc(var(--u) * .6) rgba(255, 215, 130, .75));
+  animation: estrella-titila var(--d) ease-in-out infinite;
+  animation-delay: var(--delay);
+  &.cuatro { animation-name: destello; }
 }
-.nv-esfera { z-index: 3; }
+@keyframes estrella-titila {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: .95; }
+  50% { transform: scale(.82) rotate(8deg); opacity: .7; }
+}
+@keyframes destello {
+  0%, 100% { transform: scale(.55) rotate(0deg); opacity: .5; }
+  50% { transform: scale(1.1) rotate(45deg); opacity: 1; }
+}
+
+// Estrella colgando de un hilo dorado
+.colgante {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: calc(var(--u) * var(--largo));
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(rgba(233, 207, 150, .2), var(--nv-oro-claro));
+  transform-origin: top center;
+  animation: nv-sway var(--d) ease-in-out infinite;
+  animation-delay: var(--delay);
+  svg {
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: calc(var(--u) * var(--s));
+    height: calc(var(--u) * var(--s));
+    transform: translate(-50%, -18%);
+    overflow: visible;
+    filter: drop-shadow(0 0 calc(var(--u) * .9) rgba(255, 215, 130, .8));
+    animation: estrella-titila calc(var(--d) * .7) ease-in-out infinite;
+  }
+}
 
 // ---------- Encabezado ----------
 .encabezado {
@@ -33,53 +74,57 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: .9rem;
-  margin-top: clamp(3.8rem, 8vh, 6rem);
+  gap: calc(var(--u) * .7);
+  margin-top: calc(var(--u) * 3.2);
 }
 .logos {
   background: rgba(255, 255, 255, .96);
-  border-radius: 22px;
-  padding: .7rem 1.6rem;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, .35), 0 0 0 1px rgba(233, 207, 150, .5);
-  img { display: block; height: clamp(46px, 7.5vh, 86px); }
+  border-radius: calc(var(--u) * 1.1);
+  padding: calc(var(--u) * .45) calc(var(--u) * 1.3);
+  box-shadow: 0 calc(var(--u) * .7) calc(var(--u) * 2) rgba(0, 0, 0, .35), 0 0 0 1px rgba(233, 207, 150, .5);
+  img { display: block; height: calc(var(--u) * 4); }
 }
+
 
 .escenario {
   position: relative;
   z-index: 4;
   flex: 1;
+  min-height: 0;
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem 4vw 3vh;
+  padding: calc(var(--u) * .8) calc(var(--u) * 4) calc(var(--u) * 2.2);
 }
 
 // ---------- En espera ----------
-.espera { text-align: center; width: 100%; max-width: 1300px; }
+// En espera el título va pegado al logo (sin hueco arriba)
+.espera { text-align: center; width: 100%; max-width: calc(var(--u) * 78); align-self: flex-start; margin-top: calc(var(--u) * 1.2); }
 .titulo {
-  font-size: clamp(2.8rem, 7.2vw, 7rem);
+  font-size: calc(var(--u) * 5.6);
   font-weight: 800;
-  line-height: 1;
+  line-height: 1.05;
   margin: 0;
-  text-shadow: 0 0 40px rgba(233, 207, 150, .18);
+  text-shadow: 0 0 calc(var(--u) * 2) rgba(233, 207, 150, .18);
 }
-.subtitulo { font-size: clamp(1.1rem, 2vw, 1.7rem); color: rgba(247, 243, 234, .8); margin: .9rem 0 2.2rem; }
+.subtitulo { font-size: calc(var(--u) * 1.45); color: rgba(247, 243, 234, .82); margin: calc(var(--u) * .5) 0 calc(var(--u) * 1.8); }
 
 .espera-fila {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(240px, .8fr);
-  gap: clamp(1.2rem, 3vw, 3rem);
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, .75fr);
+  gap: calc(var(--u) * 2.4);
   align-items: center;
 }
 
 .carrusel {
   position: relative;
   aspect-ratio: 16 / 9;
-  border-radius: 26px;
+  border-radius: calc(var(--u) * 1.4);
   overflow: hidden;
-  background: #fff;
-  box-shadow: 0 30px 70px rgba(0, 0, 0, .45), 0 0 0 6px rgba(187, 148, 92, .55), 0 0 0 7px rgba(255, 231, 168, .6);
+  background: #fbf6ec;
+  box-shadow: 0 calc(var(--u) * 1.5) calc(var(--u) * 3.6) rgba(0, 0, 0, .45),
+              0 0 0 calc(var(--u) * .3) rgba(187, 148, 92, .7), 0 0 0 calc(var(--u) * .38) rgba(255, 231, 168, .6);
 }
 .diapositiva {
   position: absolute;
@@ -88,69 +133,59 @@
   opacity: 0;
   transform: scale(1.06);
   transition: opacity 1s ease, transform 4s ease;
-  img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
   &.visible { opacity: 1; transform: scale(1); }
 }
-.carrusel-vacio { display: grid; place-items: center; height: 100%; font-size: 6rem; }
+.carrusel-vacio { display: grid; place-items: center; height: 100%; font-size: calc(var(--u) * 6); }
+
+// Las imágenes de premios se ven completas (sin recortarse) sobre fondo crema
+.diapositiva img, .ruleta-marco img, .premio-marco img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #fbf6ec;
+}
 
 .contador {
   position: relative;
-  padding: 2.2rem 1.4rem 1.8rem;
-  border-radius: 26px;
+  padding: calc(var(--u) * 1.8) calc(var(--u) * 1) calc(var(--u) * 1.5);
+  border-radius: calc(var(--u) * 1.4);
   background: linear-gradient(170deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .03));
   border: 1px solid rgba(233, 207, 150, .35);
   backdrop-filter: blur(6px);
 }
+.contador-estrella {
+  display: block;
+  width: calc(var(--u) * 4.4);
+  height: calc(var(--u) * 4.4);
+  margin: 0 auto calc(var(--u) * .4);
+  overflow: visible;
+  filter: drop-shadow(0 0 calc(var(--u) * 1.2) rgba(255, 215, 130, .8));
+  animation: estrella-titila 3.2s ease-in-out infinite;
+}
 .contador-num {
-  font-size: clamp(4rem, 9vw, 8.5rem);
+  font-size: calc(var(--u) * 7.2);
   font-weight: 800;
   line-height: 1;
   color: var(--nv-oro-claro);
-  text-shadow: 0 0 30px rgba(233, 207, 150, .45);
+  text-shadow: 0 0 calc(var(--u) * 1.5) rgba(233, 207, 150, .45);
   animation: nv-glow 3s ease-in-out infinite;
 }
-.contador-lbl { text-transform: uppercase; letter-spacing: .2em; font-size: clamp(.8rem, 1.1vw, 1rem); color: rgba(247, 243, 234, .75); margin-top: .4rem; }
-
-// Velas con llama que titila (como en ofrendas)
-.velas { display: flex; justify-content: center; align-items: flex-end; gap: .8rem; height: 70px; margin-bottom: .8rem; }
-.vela {
-  position: relative;
-  width: 16px;
-  height: 42px;
-  border-radius: 4px 4px 2px 2px;
-  background: linear-gradient(90deg, #f5ead2, #fffaf0 45%, #e3d3b3);
-  &.alta { height: 58px; }
-  i {
-    position: absolute;
-    left: 50%;
-    bottom: 100%;
-    width: 12px;
-    height: 22px;
-    margin-left: -6px;
-    border-radius: 50% 50% 35% 35%;
-    background: radial-gradient(ellipse at 50% 70%, #fff7c2 0 25%, #ffc94a 45%, #ff7b1c 75%, transparent 76%);
-    box-shadow: 0 0 22px 6px rgba(255, 190, 80, .45);
-    transform-origin: bottom center;
-    animation: nv-flicker 1.4s ease-in-out infinite;
-  }
-  &:nth-child(2) i { animation-delay: -.5s; }
-  &:nth-child(3) i { animation-delay: -.9s; }
-}
+.contador-lbl { text-transform: uppercase; letter-spacing: .2em; font-size: calc(var(--u) * .8); color: rgba(247, 243, 234, .75); margin-top: calc(var(--u) * .3); }
 
 // ---------- Persona (sorteando / revelado) ----------
 .duelo, .revelado-fila {
   display: grid;
-  grid-template-columns: minmax(0, .9fr) minmax(0, 1.3fr);
-  gap: clamp(1.5rem, 4vw, 4.5rem);
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.3fr);
+  gap: calc(var(--u) * 3.5);
   align-items: center;
   width: 100%;
-  max-width: 1400px;
+  max-width: calc(var(--u) * 84);
 }
-.persona { text-align: center; }
+.persona { text-align: center; min-width: 0; }
 .aro {
   position: relative;
   display: inline-block;
-  padding: 12px;
+  padding: calc(var(--u) * .6);
   border-radius: 50%;
 
   &::before {
@@ -166,77 +201,95 @@
   }
   &.brillando::before {
     background: conic-gradient(from 90deg, var(--nv-oro-brillo), var(--nv-oro), var(--nv-oro-claro), var(--nv-oro-brillo));
-    box-shadow: 0 0 60px 18px rgba(255, 215, 130, .45);
+    box-shadow: 0 0 calc(var(--u) * 3) calc(var(--u) * 1) rgba(255, 215, 130, .45);
     animation: nv-glow 2.4s ease-in-out infinite;
   }
-  ::ng-deep .nv-avatar { border-width: 6px; border-color: var(--nv-noche); box-shadow: 0 20px 50px rgba(0, 0, 0, .5); }
+  // El avatar trae tamaño fijo en px: aquí se ajusta a la pantalla
+  ::ng-deep .nv-avatar {
+    width: calc(var(--u) * 16) !important;
+    height: calc(var(--u) * 16) !important;
+    font-size: calc(var(--u) * 5.6) !important;
+    border-width: calc(var(--u) * .3);
+    border-color: var(--nv-noche);
+    box-shadow: 0 calc(var(--u) * 1) calc(var(--u) * 2.6) rgba(0, 0, 0, .5);
+  }
+  ::ng-deep .misterio { font-size: calc(var(--u) * 7.5) !important; }
 }
-.nombre { font-size: clamp(1.8rem, 3.6vw, 3.4rem); font-weight: 700; margin: 1.2rem 0 .2rem; color: var(--nv-nieve); line-height: 1.1; }
+.nombre {
+  font-size: calc(var(--u) * 2.6);
+  font-weight: 700;
+  margin: calc(var(--u) * .9) 0 calc(var(--u) * .2);
+  color: var(--nv-nieve);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
 .boleto {
   display: inline-block;
-  margin: 0 0 .5rem;
-  padding: .25rem 1.1rem;
+  margin: calc(var(--u) * .2) 0 calc(var(--u) * .4);
+  padding: calc(var(--u) * .15) calc(var(--u) * .9);
   border: 2px solid var(--nv-oro);
   border-radius: 999px;
   font-family: var(--nv-serif);
-  font-size: clamp(1.2rem, 2vw, 1.8rem);
+  font-size: calc(var(--u) * 1.5);
   color: #fff;
 }
-.area { font-size: clamp(1rem, 1.6vw, 1.4rem); color: var(--nv-oro-claro); margin: 0; }
+.area { font-size: calc(var(--u) * 1.15); color: var(--nv-oro-claro); margin: 0; }
 
 // ---------- Ruleta de premios ----------
-.ruleta { text-align: center; }
+.ruleta { text-align: center; min-width: 0; }
 .ruleta-marco {
   position: relative;
   aspect-ratio: 16 / 9;
-  border-radius: 26px;
+  border-radius: calc(var(--u) * 1.4);
   overflow: hidden;
-  background: #fff;
-  box-shadow: 0 30px 70px rgba(0, 0, 0, .45), 0 0 0 6px rgba(187, 148, 92, .7);
-  img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; opacity: 0; filter: blur(1px); }
+  background: #fbf6ec;
+  box-shadow: 0 calc(var(--u) * 1.5) calc(var(--u) * 3.6) rgba(0, 0, 0, .45), 0 0 0 calc(var(--u) * .3) rgba(187, 148, 92, .7);
+  img { position: absolute; inset: 0; opacity: 0; filter: blur(1px); }
   img.visible { opacity: 1; }
 }
-.sorteando { font-family: var(--nv-serif); font-size: clamp(1.4rem, 2.6vw, 2.4rem); color: var(--nv-oro-claro); margin-top: 1.3rem; }
+.sorteando { font-family: var(--nv-serif); font-size: calc(var(--u) * 1.9); color: var(--nv-oro-claro); margin-top: calc(var(--u) * 1); }
 .regalo { display: inline-block; animation: nv-shake .6s ease-in-out infinite; }
 .puntos i { font-style: normal; animation: nv-glow 1s ease-in-out infinite; }
 .puntos i:nth-child(2) { animation-delay: .2s; }
 .puntos i:nth-child(3) { animation-delay: .4s; }
 
-// ---------- Premio solo (sorteando / esperando ganador) ----------
-.solo {
-  width: 100%;
-  max-width: 1040px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  .ruleta, .premio-ganado { width: 100%; }
-  .premio-marco img { max-height: 50vh; }
-}
 .premio-marco.brillo { animation: nv-pulse 2.4s infinite; }
-.quien { font-family: var(--nv-serif); font-size: clamp(1.3rem, 2.4vw, 2.2rem); color: var(--nv-oro-claro); margin: 1rem 0 0; }
+.quien { font-family: var(--nv-serif); font-size: calc(var(--u) * 1.8); color: var(--nv-oro-claro); margin: calc(var(--u) * .5) 0 0; }
 
 // ---------- Revelado ----------
 .revelado { width: 100%; display: flex; flex-direction: column; align-items: center; }
-.felicidades { font-size: clamp(2.4rem, 5vw, 5.2rem); font-weight: 800; margin: 0 0 clamp(.6rem, 2vh, 1.6rem); text-align: center; }
-.premio-ganado { text-align: center; }
+.felicidades { font-size: calc(var(--u) * 4.2); font-weight: 800; line-height: 1.08; margin: 0 0 calc(var(--u) * 1.2); text-align: center; }
+.premio-ganado { text-align: center; min-width: 0; }
 .premio-marco {
-  border-radius: 28px;
+  aspect-ratio: 16 / 9;
+  border-radius: calc(var(--u) * 1.5);
   overflow: hidden;
-  background: #fff;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, .5), 0 0 0 7px var(--nv-oro), 0 0 0 9px var(--nv-oro-brillo), 0 0 90px 10px rgba(255, 215, 130, .35);
-  img { display: block; width: 100%; max-height: 54vh; aspect-ratio: 16 / 9; object-fit: contain; background: #fff; }
+  background: #fbf6ec;
+  box-shadow: 0 calc(var(--u) * 1.5) calc(var(--u) * 4) rgba(0, 0, 0, .5),
+              0 0 0 calc(var(--u) * .35) var(--nv-oro), 0 0 0 calc(var(--u) * .45) var(--nv-oro-brillo),
+              0 0 calc(var(--u) * 4.5) calc(var(--u) * .5) rgba(255, 215, 130, .35);
+  img { display: block; }
 }
-.premio-nombre { font-size: clamp(1.4rem, 2.5vw, 2.4rem); font-weight: 700; color: var(--nv-nieve); margin: 1rem 0 0; }
+// Los nombres de premio pueden ser largos: máximo dos renglones
+.premio-nombre {
+  font-size: calc(var(--u) * 1.75);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--nv-nieve);
+  margin: calc(var(--u) * .8) auto 0;
+  max-width: 95%;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 
 // Participante desconocido mientras sale el boleto
 .misterio {
-  font-size: 140px;
   color: var(--nv-oro-claro);
   background: radial-gradient(circle at 35% 30%, var(--nv-pino-claro), var(--nv-noche));
-  span { line-height: 1; text-shadow: 0 0 30px rgba(233, 207, 150, .6); animation: nv-glow 1.6s ease-in-out infinite; }
+  span { line-height: 1; text-shadow: 0 0 calc(var(--u) * 1.5) rgba(233, 207, 150, .6); animation: nv-glow 1.6s ease-in-out infinite; }
 }
-.premio-ganado .quien { margin-top: .6rem; }
 .precarga { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; img { width: 1px; height: 1px; } }
 
 // ---------- Utilidades ----------
@@ -255,7 +308,15 @@
 }
 .btn-completa { position: absolute; right: 1rem; bottom: 1rem; z-index: 7; transition: opacity .4s; }
 
-@media (max-width: 900px) {
-  .espera-fila, .duelo, .revelado-fila { grid-template-columns: 1fr; }
-  .deco { width: 46vw; }
+// ---------- Pantallas verticales o casi cuadradas: todo en una columna ----------
+@media (max-aspect-ratio: 5/4) {
+  .pantalla { --u: min(1.45vw, 1vh); }
+  .escenario { padding-inline: calc(var(--u) * 3); }
+  .espera, .duelo, .revelado-fila { max-width: calc(var(--u) * 64); }
+  .espera-fila, .duelo, .revelado-fila { grid-template-columns: 1fr; gap: calc(var(--u) * 2); }
+  .contador { display: flex; align-items: center; justify-content: center; gap: calc(var(--u) * 1.4); padding: calc(var(--u) * 1.2); }
+  .contador-estrella { margin: 0; }
+  .espera { align-self: center; margin-top: 0; }
+  .contador-lbl { text-align: left; max-width: none; white-space: nowrap; }
+  .duelo .persona ::ng-deep .nv-avatar, .revelado-fila .aro ::ng-deep .nv-avatar { width: calc(var(--u) * 13) !important; height: calc(var(--u) * 13) !important; }
 }

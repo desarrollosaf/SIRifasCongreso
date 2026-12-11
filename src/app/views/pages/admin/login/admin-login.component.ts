@@ -18,7 +18,7 @@ import { GuirnaldaComponent } from '../../../shared/navidad/guirnalda.component'
       <span class="nv-esfera" style="left:84%;height:110px;--c:#1f8a5b;--delay:-.7s"></span>
 
       <form class="tarjeta nv-rise" (ngSubmit)="entrar()">
-        <div class="logos"><img src="images/navidad/web/logos.png" alt="Congreso del Estado de México" /></div>
+        <div class="logos"><img src="images/navidad/web/logos-2026.png" alt="Congreso del Estado de México" /></div>
         <span class="nv-pill">Panel de administración</span>
         <h1><span class="nv-titulo-oro">Sorteo Navideño</span></h1>
 

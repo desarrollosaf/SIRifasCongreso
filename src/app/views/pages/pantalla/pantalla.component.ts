@@ -4,7 +4,7 @@ import { enviroment } from '../../../../enviroments/enviroment';
 import { SorteoEnVivoService } from '../../../service/sorteo-en-vivo.service';
 import { VersionService } from '../../../service/version.service';
 import { AdminApiService, PremioRef } from '../../../service/admin-api.service';
-import { NieveComponent } from '../../shared/navidad/nieve.component';
+import { CieloComponent } from '../../shared/navidad/cielo.component';
 import { GuirnaldaComponent } from '../../shared/navidad/guirnalda.component';
 import { AvatarComponent } from '../../shared/navidad/avatar.component';
 import { lanzarConfeti } from '../../shared/navidad/confeti';
@@ -14,7 +14,7 @@ interface PremioCarrusel extends PremioRef { cantidad: number; }
 @Component({
   selector: 'app-pantalla',
   standalone: true,
-  imports: [NieveComponent, GuirnaldaComponent, AvatarComponent],
+  imports: [CieloComponent, GuirnaldaComponent, AvatarComponent],
   templateUrl: './pantalla.component.html',
   styleUrl: './pantalla.component.scss',
 })
@@ -40,12 +40,23 @@ export class PantallaComponent implements OnInit, OnDestroy {
     delay: -(i % 7),
   }));
 
-  readonly esferas = [
-    { x: 14, largo: 70, t: 38, c: '#c8102e', d: 5, delay: 0 },
-    { x: 22, largo: 120, t: 30, c: '#bb945c', d: 6, delay: -1.2 },
-    { x: 78, largo: 105, t: 34, c: '#1f8a5b', d: 5.5, delay: -2 },
-    { x: 86, largo: 60, t: 40, c: '#c8102e', d: 6.5, delay: -.6 },
+  // Estrellas que cuelgan del techo (tamaños en la unidad --u de la pantalla)
+  readonly colgantes = [
+    { x: 8, largo: 7, s: 3.4, d: 5, delay: 0 },
+    { x: 15, largo: 12, s: 2.4, d: 6, delay: -1.2 },
+    { x: 21, largo: 5, s: 1.8, d: 5.5, delay: -2.4 },
+    { x: 79, largo: 6, s: 1.9, d: 5.8, delay: -.8 },
+    { x: 85, largo: 11, s: 2.6, d: 6.4, delay: -2 },
+    { x: 92, largo: 6.5, s: 3.2, d: 5.2, delay: -.4 },
   ];
+
+  // Grupos de estrellas en las cuatro esquinas (x/y en %, s en --u)
+  readonly esquinas = [
+    [3, 30, 2.6, 5], [7.5, 38, 1.4, 4], [2.5, 45, 1, 4], [10, 26, 1.1, 5],
+    [96, 32, 2.4, 5], [91.5, 40, 1.3, 4], [97, 47, 1, 4], [89, 27, 1, 5],
+    [4, 78, 3.6, 5], [9.5, 88, 1.8, 4], [2.5, 92, 1.2, 4], [13, 80, 1, 5], [7, 68, 1, 4],
+    [95.5, 80, 3.4, 5], [90.5, 90, 1.7, 4], [97.5, 93, 1.1, 4], [87, 82, 1, 5], [93, 69, 1, 4],
+  ].map(([x, y, s, puntas], i) => ({ x, y, s, puntas, d: 2.4 + (i % 5) * .7, delay: -(i % 7) * .6 }));
 
   private timerCarrusel?: ReturnType<typeof setInterval>;
   private timerRuleta?: ReturnType<typeof setTimeout>;
