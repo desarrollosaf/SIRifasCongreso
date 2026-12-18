@@ -5,7 +5,7 @@ import Regalos from '../models/regalos';
 import Rifa from '../models/rifa';
 import Participante from '../models/participante';
 import { getConfig } from '../models/config';
-import { premiosRestantes } from '../database/setup';
+import { marcadorPremios, premiosRestantes } from '../database/setup';
 import { indiceFotos, normalizarRfc, urlFoto } from '../services/fotos';
 import { crearRespaldo } from '../services/backups';
 import { leerBoleto } from '../services/boletos';
@@ -176,7 +176,7 @@ const ejecutarSorteoPremio = async () => {
     });
 
     const pantalla = aPantalla(registro);
-    iniciarSorteoEnPantalla(pantalla, await premiosRestantes());
+    iniciarSorteoEnPantalla(pantalla, await marcadorPremios(registro.id));
     return pantalla;
 };
 
@@ -223,7 +223,7 @@ export const asignarGanador = async (req: Request, res: Response): Promise<any> 
                 area: String(req.body?.area || '').trim() || participante?.area || null,
             });
             const pantalla = aPantalla(registro);
-            actualizarEstado({ fase: 'revelado', ganador: pantalla });
+            actualizarEstado({ fase: 'revelado', ganador: pantalla, ...(await marcadorPremios(registro.id)) });
             return pantalla;
         });
         return res.json(resultado);
@@ -241,7 +241,7 @@ export const quitarGanador = async (req: Request, res: Response): Promise<any> =
             if (registro.estatus !== 'pendiente') throw new ErrorSorteo(400, `El premio ya está ${registro.estatus}`);
             await registro.update({ rfc: null, boleto: null, nombre: null, nombre_pila: null, area: null });
             const pantalla = aPantalla(registro);
-            actualizarEstado({ fase: 'premio', ganador: pantalla });
+            actualizarEstado({ fase: 'premio', ganador: pantalla, reintentoId: registro.id, ...(await marcadorPremios(registro.id)) });
             return pantalla;
         });
         return res.json(resultado);
@@ -307,6 +307,6 @@ export const limpiar = async (req: Request, res: Response): Promise<any> => {
 export const mostrarEnPantalla = async (req: Request, res: Response): Promise<any> => {
     const registro = await Rifa.findByPk(Number(req.params.id), conPremio);
     if (!registro) return res.status(404).json({ msg: 'No existe ese registro' });
-    actualizarEstado({ fase: registro.rfc ? 'revelado' : 'premio', ganador: aPantalla(registro) });
+    actualizarEstado({ fase: registro.rfc ? 'revelado' : 'premio', ganador: aPantalla(registro), ...(await marcadorPremios(registro.id)) });
     return res.json(obtenerEstado());
 };

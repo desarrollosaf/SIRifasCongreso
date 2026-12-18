@@ -1,4 +1,4 @@
-import { QueryTypes, Transaction } from 'sequelize';
+import { Op, QueryTypes, Transaction } from 'sequelize';
 import sequelize from './cuestionariosConnection';
 import Regalos from '../models/regalos';
 import Rifa from '../models/rifa';
@@ -67,3 +67,14 @@ export const recalcularStock = async (transaction?: Transaction) => {
 
 export const premiosRestantes = async (): Promise<number> =>
     (await Regalos.sum('cantidad', { where: { activo: true } })) || 0;
+
+// "Premio 23 de 100": lugar que ocupa un sorteo entre los no cancelados, y total del evento
+export const marcadorPremios = async (idSorteo: number) => {
+    const vigente = { estatus: { [Op.ne]: 'cancelado' } };
+    const [restantes, sorteados, numero] = await Promise.all([
+        premiosRestantes(),
+        Rifa.count({ where: vigente }),
+        Rifa.count({ where: { ...vigente, id: { [Op.lte]: idSorteo } } }),
+    ]);
+    return { restantes, numero, total: sorteados + restantes };
+};

@@ -8,6 +8,9 @@ export interface EstadoSorteo {
   fase: Fase;
   ganador: Ganador | null;
   restantes: number;
+  numero?: number;
+  total?: number;
+  reintentoId?: number | null;
   premiosVersion?: number;
   evento: Record<string, string>;
   ts: number;

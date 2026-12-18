@@ -19,6 +19,11 @@ export interface EstadoSorteo {
     fase: Fase;
     ganador: GanadorPantalla | null;
     restantes: number;
+    // "Premio <numero> de <total>" del sorteo que está en pantalla
+    numero?: number;
+    total?: number;
+    // Sorteo cuyo ganador no se presentó: la pantalla avisa que se busca un nuevo nombre
+    reintentoId?: number | null;
     // Cambia cuando se carga otra lista de regalos: avisa a las pantallas que la vuelvan a pedir
     premiosVersion?: number;
     evento: Record<string, string>;
@@ -46,9 +51,9 @@ export const actualizarEstado = (cambios: Partial<EstadoSorteo>) => {
 
 // La pantalla pública anima "sorteando" y el servidor decide cuándo revelar,
 // así todas las pantallas conectadas quedan sincronizadas
-export const iniciarSorteoEnPantalla = (ganador: GanadorPantalla, restantes: number) => {
+export const iniciarSorteoEnPantalla = (ganador: GanadorPantalla, marcador: { restantes: number; numero: number; total: number }) => {
     if (temporizador) clearTimeout(temporizador);
-    actualizarEstado({ fase: 'sorteando', ganador, restantes });
+    actualizarEstado({ fase: 'sorteando', ganador, reintentoId: null, ...marcador });
     temporizador = setTimeout(() => {
         temporizador = null;
         if (estado.ganador?.id === ganador.id) actualizarEstado({ fase: ganador.rfc ? 'revelado' : 'premio' });

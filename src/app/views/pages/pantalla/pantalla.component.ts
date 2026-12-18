@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, effect, inject, signal } from '@angular/core';
+import { Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild, computed, effect, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { enviroment } from '../../../../enviroments/enviroment';
 import { SorteoEnVivoService } from '../../../service/sorteo-en-vivo.service';
@@ -30,6 +30,12 @@ export class PantallaComponent implements OnInit, OnDestroy {
   indiceCarrusel = signal(0);
   indiceRuleta = signal(0);
   inactivo = signal(false);
+
+  // El ganador anterior no se presentó y se está sacando otro boleto para el mismo premio
+  readonly nuevoNombre = computed(() => {
+    const e = this.vivo.estado();
+    return e.fase === 'premio' && !!e.ganador && e.reintentoId === e.ganador.id;
+  });
 
   readonly bokeh = Array.from({ length: 16 }, (_, i) => ({
     x: (i * 61) % 100,
